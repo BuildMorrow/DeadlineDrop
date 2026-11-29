@@ -31,6 +31,7 @@ export function isValidChecklist(value: string): boolean {
 export function isValidEvent(event: Candidate): boolean {
   if (!isValidTitle(event.title) || !/^\d{4}-\d{2}-\d{2}$/.test(event.date)) return false
   if (!isValidChecklist(event.checklist ?? '')) return false
+  if (event.reminderMinutes !== undefined && (event.allDay || ![5, 15, 30, 60, 1440].includes(event.reminderMinutes))) return false
   let date: Temporal.PlainDate
   try { date = Temporal.PlainDate.from(event.date) } catch { return false }
   if (date.year < 1000) return false
@@ -64,6 +65,9 @@ export function createCalendar(events: Candidate[], now = new Date()): string {
         const end = resolveLocal(event.endDate, event.endTime, event.endChoice)!
         lines.push(`DTEND:${utc(new Date(end.epochMilliseconds))}`)
       }
+    }
+    if (event.reminderMinutes !== undefined) {
+      lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapeText(event.title.trim())}`, `TRIGGER:-PT${event.reminderMinutes}M`, 'END:VALARM')
     }
     lines.push('END:VEVENT')
   })

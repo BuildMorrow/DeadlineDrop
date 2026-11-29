@@ -9,3 +9,5 @@ Export confirmed events using **Export .ics**. The downloaded file contains the 
 Check the imported titles, dates, times and durations. DeadlineDrop does not invent a duration for a timed event without an end time; some calendar apps add one. All-day events represent calendar dates, while timed events represent UTC instants displayed in the calendar's timezone. A separate test calendar is useful when trying imports.
 
 The file is generated in your browser. Once you import it into a calendar provider, its contents are handled by that provider. Outlook and Apple Calendar imports have not yet been verified by this project. A sample file downloaded through the browser was imported into a separate Google Calendar test calendar and read back; see [QA checklist](QA_CHECKLIST.md).
+
+Optional timed-event reminders are included as display alarms in the exported file. DeadlineDrop does not send notifications; calendar applications may ignore, modify or replace imported alarms. Verify any important reminder in your chosen calendar. All-day reminders are not supported.

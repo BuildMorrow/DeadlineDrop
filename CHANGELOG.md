@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — optional calendar reminders (in progress)
+
+- Allow explicit reminders for timed events in exported ICS files; reminders are disabled by default and require event review.
+
 ## Unreleased — manual events (in progress)
 
 - Add manual event entry with explicit all-day or timed details, optional end times, review confirmation and protection against accidental review reset.
