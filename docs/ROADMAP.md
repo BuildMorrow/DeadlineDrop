@@ -55,4 +55,5 @@ The v0.1 text workflow and v0.2 image workflow are implemented with limited dete
 - A local review check highlights possible duplicates and overlaps between explicit timed ranges, with unresolved and unchecked events disclosed. It does not automatically merge or block events.
 - Users can add an initially empty event manually, with optional explicit timed ranges and the same validation and confirmation requirements as extracted events.
 - Timed events can include a user-selected reminder in the exported ICS; reminders are off by default and depend on calendar-app support. All-day reminders are not supported.
+- User-entered location and notes can be added during review and included in the exported calendar; they are not inferred from source content or retained in local drafts.
 

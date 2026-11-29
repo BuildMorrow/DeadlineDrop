@@ -7,6 +7,8 @@ export interface Candidate {
   manual?: boolean
   title: string
   checklist?: string
+  location?: string
+  description?: string
   reminderMinutes?: number
   date: string
   time: string

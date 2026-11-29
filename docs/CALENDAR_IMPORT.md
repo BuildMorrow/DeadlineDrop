@@ -11,3 +11,5 @@ Check the imported titles, dates, times and durations. DeadlineDrop does not inv
 The file is generated in your browser. Once you import it into a calendar provider, its contents are handled by that provider. Outlook and Apple Calendar imports have not yet been verified by this project. A sample file downloaded through the browser was imported into a separate Google Calendar test calendar and read back; see [QA checklist](QA_CHECKLIST.md).
 
 Optional timed-event reminders are included as display alarms in the exported file. DeadlineDrop does not send notifications; calendar applications may ignore, modify or replace imported alarms. Verify any important reminder in your chosen calendar. All-day reminders are not supported.
+
+Optional user-entered location is exported as a calendar location. Notes and any checklist are exported together in the event description. Once imported, this information is handled by your chosen calendar provider.

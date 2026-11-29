@@ -14,6 +14,8 @@ An experimental PDF-to-text workflow reads selectable text from PDF files locall
 
 During event review, an optional user-written checklist can be marked complete and included as plain text in the exported event description. Completion is shown as `[x]` or `[ ]`; it is not an interactive task list in the calendar and is not saved between page sessions. Changing a checklist requires event confirmation again.
 
+You can also enter an optional location and notes for each event. They are included in the calendar file, require confirmation again when edited, and are not retained in local drafts. If both notes and a checklist are present, the checklist follows the notes in the event description.
+
 For timed events, you may explicitly choose an optional reminder before the start. No reminder is added by default. The reminder is included in the `.ics` file; DeadlineDrop does not send notifications, and calendar apps may ignore or alter imported reminders. Reminders for all-day events are not supported.
 
 Optional local drafts save the current message and reference date/time zone only when you choose to save. You can keep up to ten named drafts, load them and delete them in the same browser profile. Event edits, confirmations, images and PDFs are not saved; loaded text must be extracted and reviewed again.

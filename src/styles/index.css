@@ -171,6 +171,14 @@
 .conflict-list .resolution-actions { margin-top: 8px; }
 [data-theme="light"] .conflict-review { background: #fff7e8; border-color: #a47a34; color: #5c4014; }
 [data-theme="light"] .conflict-review summary:focus-visible { outline-color: #125d91; }
+.event-extra { margin-top: 14px; padding: 12px; border: 1px solid #385066; border-radius: 9px; color: #d4e2ea; font-size: 12px; }
+.event-extra summary { cursor: pointer; font-weight: 700; }
+.event-extra summary:focus-visible { outline: 3px solid #8ed0ff; outline-offset: 3px; }
+.event-extra p { line-height: 1.5; }
+.event-extra .field-label { margin: 12px 0; }
+.event-extra .source-input { min-height: 110px; }
+[data-theme="light"] .event-extra { border-color: #b7ccd8; color: #17374d; }
+[data-theme="light"] .event-extra summary:focus-visible { outline-color: #125d91; }
 .review-panel > .panel-heading { flex-wrap: wrap; }
 .manual-add { white-space: nowrap; }
 

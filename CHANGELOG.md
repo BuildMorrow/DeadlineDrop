@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — event details (in progress)
+
+- Add optional user-entered location and notes to event review and ICS export, with input validation and confirmation after edits.
+
 ## Unreleased — optional calendar reminders (in progress)
 
 - Allow explicit reminders for timed events in exported ICS files; reminders are disabled by default and require event review.
