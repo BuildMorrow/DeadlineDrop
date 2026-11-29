@@ -49,6 +49,7 @@ export default function App() {
   const [referenceDate, setReferenceDate] = useState('')
   const [referenceZone, setReferenceZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC')
   const [events, setEvents] = useState<Candidate[]>([])
+  const [excludedIds, setExcludedIds] = useState<Set<string>>(() => new Set())
   useUnsavedWarning(Boolean(text.trim()) || events.length > 0)
   const [searched, setSearched] = useState(false)
   const [error, setError] = useState('')
@@ -72,6 +73,7 @@ export default function App() {
   const removeEvent = (id: string, index: number) => {
     focusAfterRemoval.current = events[index + 1]?.id ?? events[index - 1]?.id ?? ''
     setEvents(current => current.filter(item => item.id !== id))
+    setExcludedIds(current => { const next = new Set(current); next.delete(id); return next })
   }
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'browser local time'
   const update = (id: string, change: Partial<Candidate>) => setEvents(current => current.map(event => event.id === id ? { ...event, ...change, confirmed: false } : event))
@@ -83,9 +85,10 @@ export default function App() {
     }
   }
   const confirmed = events.filter(event => event.confirmed)
+  const selected = confirmed.filter(event => !excludedIds.has(event.id))
   function download() {
     try {
-      const blob = new Blob([createCalendar(confirmed)], { type: 'text/calendar;charset=utf-8' })
+      const blob = new Blob([createCalendar(selected)], { type: 'text/calendar;charset=utf-8' })
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a'); link.href = url; link.download = 'deadlinedrop.ics'; link.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
@@ -98,7 +101,7 @@ export default function App() {
       try { new Intl.DateTimeFormat('en', { timeZone: referenceZone }) } catch { setError('Enter a valid IANA reference time zone, for example Asia/Bangkok.'); return }
     }
     if (events.length > 0 && !window.confirm(v('Finding dates again replaces the current event review. Continue?', 'Tìm lại ngày sẽ thay thế các sự kiện đang kiểm tra. Tiếp tục?'))) return
-    setError(''); setEvents(extractCandidates(text, referenceDate, referenceZone)); setSearched(true)
+    setError(''); setExcludedIds(new Set()); setEvents(extractCandidates(text, referenceDate, referenceZone)); setSearched(true)
   }
   const addManualEvent = () => {
     const id = `manual-${crypto.randomUUID()}`
@@ -106,7 +109,7 @@ export default function App() {
     setEvents(current => [...current, newManualEvent(id)])
     setSearched(true)
   }
-  const changeText = (value: string) => { if (hasRelativeDates(value)) setReferenceOpen(true); setText(value); setEvents([]); setSearched(false); setError('') }
+  const changeText = (value: string) => { if (hasRelativeDates(value)) setReferenceOpen(true); setText(value); setExcludedIds(new Set()); setEvents([]); setSearched(false); setError('') }
   const editText = (value: string) => {
     if (events.length > 0 && !window.confirm(v('Editing the message clears the current event review. Continue?', 'Sửa nội dung sẽ xóa các sự kiện đang kiểm tra. Tiếp tục?'))) return
     changeText(value)
@@ -115,7 +118,7 @@ export default function App() {
     if (value === (field === 'date' ? referenceDate : referenceZone)) return
     if (events.length > 0 && !window.confirm(v('Changing the reference settings clears the current event review. Continue?', 'Thay đổi thiết lập tham chiếu sẽ xóa các sự kiện đang kiểm tra. Tiếp tục?'))) return
     if (field === 'date') setReferenceDate(value); else setReferenceZone(value)
-    setEvents([]); setSearched(false); setError('')
+    setExcludedIds(new Set()); setEvents([]); setSearched(false); setError('')
   }
   const replaceText = (value: string) => {
     if (value === text) return
@@ -160,8 +163,8 @@ export default function App() {
         {event.reminderMinutes !== undefined && <p className="event-detail">{v('Choose no reminder before selecting all-day.', 'Chọn không nhắc trước khi chọn cả ngày.')}</p>}
         <label className="all-day"><input type="checkbox" disabled={event.resolutionKind === 'source-overlap' || (event.manual && event.rangeRequired) || event.reminderMinutes !== undefined} checked={event.allDay} onChange={e => update(event.id, { allDay: e.target.checked })} />{t(" All-day event")}</label>
         {!isValidEvent(event) && <p className="validation" aria-live="polite">{t("Enter valid dates and times, resolve warnings, and ensure the end is after the start.")}</p>}
-        <button ref={node => { confirmButtons.current[event.id] = node }} className="button button-confirm" aria-label={v(`${event.confirmed ? 'Confirmed' : 'Confirm'} event ${index + 1}`, `${event.confirmed ? 'Đã xác nhận' : 'Xác nhận'} sự kiện ${index + 1}`)} disabled={!isValidEvent(event)} aria-disabled={event.confirmed} onClick={() => { if (!event.confirmed) setEvents(current => current.map(item => item.id === event.id ? { ...item, confirmed: true } : item)) }}><Icon name="check" size={16} />{event.confirmed ? v('Confirmed', 'Đã xác nhận') : v('Confirm event', 'Xác nhận sự kiện')}</button></article>)}</div></div>}
-      <div className="review-footer"><div><strong>{t("Ready for your calendar?")}</strong><span>{confirmed.length ? v(`${confirmed.length} confirmed ${confirmed.length === 1 ? 'event' : 'events'}`, `Đã xác nhận ${confirmed.length} sự kiện`) : v('Confirm an event to export.', 'Xác nhận sự kiện để xuất lịch.')}</span></div><button className="button button-export" disabled={!confirmed.length} onClick={download}><Icon name="download" size={16} />{t(" Export .ics")}</button></div></section></div>
+        <button ref={node => { confirmButtons.current[event.id] = node }} className="button button-confirm" aria-label={v(`${event.confirmed ? 'Confirmed' : 'Confirm'} event ${index + 1}`, `${event.confirmed ? 'Đã xác nhận' : 'Xác nhận'} sự kiện ${index + 1}`)} disabled={!isValidEvent(event)} aria-disabled={event.confirmed} onClick={() => { if (!event.confirmed) setEvents(current => current.map(item => item.id === event.id ? { ...item, confirmed: true } : item)) }}><Icon name="check" size={16} />{event.confirmed ? v('Confirmed', 'Đã xác nhận') : v('Confirm event', 'Xác nhận sự kiện')}</button>{event.confirmed && <label className="export-choice"><input type="checkbox" aria-label={v(`Include event ${index + 1} in export`, `Xuất sự kiện ${index + 1}`)} checked={!excludedIds.has(event.id)} onChange={e => { const checked = e.target.checked; setExcludedIds(current => { const next = new Set(current); if (checked) next.delete(event.id); else next.add(event.id); return next }) }} />{v('Include in export', 'Đưa vào tệp lịch')}</label>}</article>)}</div></div>}
+      <div className="review-footer"><div><strong>{t("Ready for your calendar?")}</strong><span aria-live="polite">{confirmed.length ? v(`${selected.length} selected of ${confirmed.length} confirmed`, `Đã chọn ${selected.length} / ${confirmed.length} sự kiện đã xác nhận`) : v('Confirm an event to export.', 'Xác nhận sự kiện để xuất lịch.')}</span>{confirmed.length > 0 && <div className="export-actions"><button className="text-button" onClick={() => setExcludedIds(current => { const next = new Set(current); confirmed.forEach(event => next.delete(event.id)); return next })}>{v("Select all confirmed", "Chọn tất cả đã xác nhận")}</button><button className="text-button" onClick={() => setExcludedIds(current => { const next = new Set(current); confirmed.forEach(event => next.add(event.id)); return next })}>{v("Clear export selection", "Bỏ chọn xuất lịch")}</button></div>}</div><button className="button button-export" disabled={!selected.length} onClick={download}><Icon name="download" size={16} />{t(" Export .ics")}</button></div></section></div>
       <div className="bottom-note"><span className="bottom-note-icon"><Icon name="alert" size={16} /></span><p><strong>{t("Before you export.")}</strong>{t(" Check each date and time against your original message. Calendar apps may add a duration when no end time is provided; check events after importing.")}</p></div>
     </main><footer className="site-footer"><div><span>{t("Made for the moments that matter.")}</span><span>{t("Built by ")}<a href="https://github.com/BuildMorrow">BuildMorrow</a> <span aria-hidden="true">·</span>{t(" Open source & free")}</span></div></footer>
   </div>

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — export selection (in progress)
+
+- Choose individual confirmed events to export, or select and clear the confirmed selection without deleting events.
+
 ## Unreleased — event details (in progress)
 
 - Add optional user-entered location and notes to event review and ICS export, with input validation and confirmation after edits.

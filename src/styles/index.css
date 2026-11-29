@@ -183,3 +183,5 @@
 .manual-add { white-space: nowrap; }
 
 .offline-notice{margin:18px 0 0;padding:12px 14px;border:1px solid #765e35;border-radius:9px;background:#382f20;color:#ffe2a4;font-size:13px;line-height:1.5}[data-theme="light"] .offline-notice{background:#fff7e8;border-color:#a47a34;color:#5c4014}
+
+.export-choice{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:#d4e2ea;cursor:pointer}.export-choice input{accent-color:#8bc6ec;width:16px;height:16px}.export-actions{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:10px}.export-actions .text-button{padding:4px 0;text-align:left}[data-theme="light"] .export-choice{color:#17374d}
